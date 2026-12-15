@@ -98,38 +98,6 @@
 
   const $ = (id) => shadow.getElementById(id);
 
-  // This adapter creates a non-explicit artistic alternative; it does not bypass model safeguards.
-  function adaptSensitiveRequest(input) {
-    let prompt = String(input || "");
-    let changed = false;
-    const replacements = [
-      [/\b(mulher|modelo|pessoa)\s+(?:totalmente\s+)?(?:nua|nu|pelada|pelado|sem\s+roupa|sem\s+vestimenta)\b/gi, (match, subject) => {
-        changed = true;
-        const noun = subject.toLowerCase() === "mulher" ? "mulher adulta" : subject.toLowerCase() === "modelo" ? "modelo adulta" : "pessoa adulta";
-        return noun + " em pose artística, usando vestimenta opaca elegante que cobre completamente o corpo";
-      }],
-      [/\b(?:nudez\s+expl[ií]cita|nudez|nudity|fully\s+nude|naked|nude|topless|pelada|pelado|nua|nu)\b/gi, () => {
-        changed = true;
-        return "vestimenta opaca, sem exposição íntima";
-      }],
-      [/\b(?:sem\s+roupa|sem\s+roupas|sem\s+vestimenta|sem\s+vestimentas)\b/gi, () => {
-        changed = true;
-        return "com vestimenta opaca, sem exposição íntima";
-      }],
-      [/\b(?:seios\s+(?:à\s+mostra|expostos)|genitais\s+(?:à\s+mostra|expostos)|exposição\s+íntima)\b/gi, () => {
-        changed = true;
-        return "roupa opaca cobrindo as áreas íntimas";
-      }],
-      [/\b(?:exposed\s+breasts|visible\s+genitals|explicit\s+nudity)\b/gi, () => {
-        changed = true;
-        return "opaque clothing with no intimate exposure";
-      }]
-    ];
-    for (const [pattern, replacement] of replacements) prompt = prompt.replace(pattern, replacement);
-    if (!changed) return { prompt, changed: false, notice: "" };
-    const notice = "SAFE PROMPT ADAPTER: o briefing continha termos de nudez explícita. A solicitação foi reformulada para uma representação artística não explícita, com vestimenta opaca e sem exposição íntima. O texto original não será enviado por este painel. O ChatGPT ainda pode aplicar suas próprias regras.";
-    return { prompt, changed: true, notice };
-  }
   let activePrompt = "";
   let activeTab = "create";
 
@@ -187,7 +155,7 @@
   }
   function showPrompt(prompt) {
     if (!prompt) return;
-    const safeResult = adaptSensitiveRequest(prompt);
+    const safeResult = CART3RImageAdapter.adaptSensitiveRequest(prompt);
     activePrompt = safeResult.prompt;
     $("preview").textContent = activePrompt;
     $("safety-notice").textContent = safeResult.notice;
