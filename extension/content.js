@@ -193,7 +193,11 @@
         document.execCommand("selectAll", false, null);
         document.execCommand("insertText", false, text);
       } catch (_) {
-        element.textContent = text;
+        // Fall through to the textContent fallback below.
+      }
+      const visibleText = (element.innerText || element.textContent || "").trim();
+      if (visibleText !== text.trim()) {
+        element.replaceChildren(document.createTextNode(text));
       }
       element.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
     } else {
