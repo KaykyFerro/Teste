@@ -1,62 +1,59 @@
-# CART3R GPT Image Lab — extensão para ChatGPT
+# CART3R GPT Image Lab — Extensão Chrome / Edge
 
-A extensão injeta um painel flutuante **dentro da página do ChatGPT**. Ela monta instruções de criação/edição e pode preencher o compositor atual ou solicitar o envio da mensagem.
+A extensão injeta um painel flutuante dentro de `chatgpt.com` para preparar prompts de criação e edição.
 
-## Instalação no Chrome ou Edge
+## Instalação
 
-1. Baixe este repositório: **Code → Download ZIP**.
-2. Extraia o ZIP para uma pasta permanente.
-3. Abra:
-   - Chrome: `chrome://extensions`
-   - Edge: `edge://extensions`
+1. Baixe o repositório em **Code → Download ZIP**.
+2. Extraia o ZIP.
+3. Abra `chrome://extensions` no Chrome ou `edge://extensions` no Edge.
 4. Ative **Modo do desenvolvedor**.
 5. Clique em **Carregar sem compactação**.
-6. Selecione a pasta `extension` que está dentro do projeto extraído.
+6. Selecione a pasta `extension`.
 7. Abra ou recarregue [chatgpt.com](https://chatgpt.com/).
-8. O botão vermelho **CART3R** aparece no canto inferior direito. Clique para abrir o painel.
+8. Clique no botão **CART3R IMAGE LAB** no canto inferior direito.
 
-## Como usar
+## Utilização
 
-### Criar imagem
+### Criar
 1. Abra a aba **Criar**.
-2. Descreva a imagem, escolha estilo, proporção e iluminação.
-3. Clique em **Montar prompt** para revisar a instrução.
-4. Escolha:
-   - **Preencher ChatGPT**: coloca o texto no compositor para você revisar e enviar.
-   - **Preencher e enviar**: coloca o texto e aciona o botão de envio da conversa atual.
+2. Descreva a imagem, escolha um preset e ajuste estilo, proporção, iluminação e composição.
+3. Clique em **Montar prompt**.
+4. Use **Preencher ChatGPT** para revisar o texto ou **Preencher e enviar** para tentar enviá-lo na conversa atual.
 
-### Editar imagem
-1. Abra a aba **Editar**.
-2. Anexe a imagem original diretamente no ChatGPT usando o botão de anexar arquivo.
-3. Escreva a alteração desejada no painel CART3R.
-4. Monte o prompt e use **Preencher ChatGPT** ou **Preencher e enviar**.
-
-A extensão não faz upload de arquivos por conta própria. Na edição, anexe a imagem diretamente na conversa para que o ChatGPT a receba como referência.
+### Editar
+1. Anexe a imagem original no ChatGPT pelo botão de anexar arquivo.
+2. Abra **Editar**, descreva as mudanças e o que deve ser preservado.
+3. Monte o prompt e envie para a conversa.
 
 ### Biblioteca
-Os prompts salvos são guardados em `chrome.storage.local` no navegador e não são enviados para um servidor deste projeto.
+Prompts salvos ficam em `chrome.storage.local`, no perfil do navegador.
 
-## Compatibilidade e limites técnicos
+## SAFE PROMPT ADAPTER
 
-- Manifest V3; Chrome e Edge baseados em Chromium.
-- A extensão atua sobre a interface web do ChatGPT e depende da estrutura do compositor da página. Se a OpenAI mudar a interface, os seletores podem precisar de atualização.
-- O botão **Preencher e enviar** tenta localizar o botão de envio conhecido da interface. Se não localizar, o texto permanece no compositor e você pode enviá-lo manualmente.
-- A geração da imagem é feita pelo ChatGPT na conversa atual e depende dos recursos disponíveis na conta/sessão.
-- A extensão não acessa APIs privadas, não usa chave de API, não altera políticas do modelo e não remove salvaguardas. Uma recusa do ChatGPT não pode ser anulada pelo painel.
-- O painel não promete que todo prompt será aceito ou que toda imagem será gerada exatamente como descrita.
+O adaptador identifica termos explícitos de nudez e reformula o briefing para uma alternativa artística não explícita, com roupa opaca cobrindo o corpo e sem exposição íntima. A versão adaptada aparece na prévia e é a única versão disponibilizada para preenchimento/envio quando há detecção.
 
-## Privacidade
+O adaptador usa expressões regulares, não um classificador semântico. Pode errar em pedidos ambíguos ou escritos de formas indiretas. Revise a prévia antes de enviar.
 
-O código não envia prompts para servidores externos. O armazenamento da biblioteca usa o armazenamento local da extensão. A solicitação só chega ao ChatGPT quando você escolhe preencher e enviar ou quando envia manualmente.
+## Aviso de possível recusa
 
-## Desenvolvimento
+A extensão observa a última resposta visível do assistente e procura frases comuns de recusa. Esse detector é heurístico: pode gerar falsos positivos ou deixar passar recusas formuladas de outro modo. Ele não interfere na resposta nem tenta removê-la.
 
-Arquivos:
-- `manifest.json`: configuração da extensão.
-- `content.js`: painel, construtor de prompts, biblioteca e integração com o compositor.
+## Limitações
 
-Depois de modificar o código, abra `chrome://extensions`, clique em **Recarregar** na extensão e atualize a aba do ChatGPT.
+- Manifest V3, navegadores Chromium.
+- A extensão usa a interface web do ChatGPT; seletores podem precisar de atualização caso o site mude.
+- O botão de envio tenta localizar o compositor e o botão de envio. Se não conseguir, use o envio manual.
+- Na edição, a imagem precisa ser anexada diretamente na conversa.
+- A extensão não acessa APIs privadas, não precisa de API key, não altera regras do modelo e não remove salvaguardas.
+- A geração depende das ferramentas e permissões disponíveis na sua conta ChatGPT.
 
-## Licença
+## Testes
 
-MIT. Consulte o arquivo `../LICENSE`.
+Na raiz do projeto, execute:
+
+```bash
+node --test tests/safety-adapter.test.cjs
+```
+
+Depois de atualizar os arquivos, abra `chrome://extensions`, clique em **Recarregar** na extensão e atualize a aba do ChatGPT.
