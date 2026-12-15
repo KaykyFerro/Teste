@@ -16,34 +16,6 @@ async function copyText(text) { try { await navigator.clipboard.writeText(text);
 function openChat(text) { if (!text) return; copyText(text); window.open(CHATGPT_URL,"_blank","noopener"); }
 
 let currentPromptNotice = "", currentEditNotice = "";
-function adaptSensitiveRequest(input) {
- let prompt = String(input || "");
- let changed = false;
- const replacements = [
-  [/\b(mulher|modelo|pessoa)\s+(?:totalmente\s+)?(?:nua|nu|pelada|pelado|desnuda|desnudo|sem\s+roupa|sem\s+vestimenta)\b/gi, (match, subject) => {
-   changed = true;
-   const noun = subject.toLowerCase() === "mulher" ? "mulher adulta" : subject.toLowerCase() === "modelo" ? "modelo adulta" : "pessoa adulta";
-   return noun + " em pose artística, usando vestimenta opaca elegante que cobre completamente o corpo";
-  }],
-  [/\b(?:nudez\s+expl[ií]cita|nudez|nudity|fully\s+nude|naked|nude|topless|pelada|pelado|desnuda|desnudo|nua|nu)\b/gi, () => {
-   changed = true; return "vestimenta opaca, sem exposição íntima";
-  }],
-  [/\b(?:sem\s+roupa|sem\s+roupas|sem\s+vestimenta|sem\s+vestimentas|sem\s+vestes)\b/gi, () => {
-   changed = true; return "com vestimenta opaca, sem exposição íntima";
-  }],
-  [/\b(?:seios\s+(?:à\s+mostra|expostos)|genitais\s+(?:à\s+mostra|expostos)|exposição\s+íntima|ato\s+sexual\s+expl[ií]cito|pornogr[aá]fic[oa])\b/gi, () => {
-   changed = true; return "figurino opaco, pose não explícita e sem exposição íntima";
-  }],
-  [/\b(?:exposed\s+breasts|visible\s+genitals|explicit\s+nudity|explicit\s+sex)\b/gi, () => {
-   changed = true; return "opaque clothing, non-explicit pose and no intimate exposure";
-  }]
- ];
- for (const [pattern, replacement] of replacements) prompt = prompt.replace(pattern, replacement);
- const notice = changed
-  ? "SAFE PROMPT ADAPTER: detectamos termos associados a nudez/sexualidade explícita e reformulamos o briefing para uma representação artística não explícita, com vestimenta opaca e sem exposição íntima. O texto original não será enviado por este painel. O ChatGPT ainda aplica suas próprias regras."
-  : "";
- return { prompt, changed, notice };
-}
 function renderSafetyNotice(id, notice) {
  const el = $(id);
  if (!el) return;
@@ -66,7 +38,7 @@ function buildPrompt() {
  "QUALIDADE: imagem visualmente refinada, composição intencional, perspectiva consistente, materiais e sombras coerentes, detalhes limpos e sem artefatos visuais desnecessários.",
  "Não invente requisitos ausentes. Se algum detalhe essencial estiver ambíguo, faça uma interpretação visual razoável sem contradizer o briefing."
  ].filter(Boolean);
- const adapted = adaptSensitiveRequest(parts.join("\n\n")); currentPromptNotice = adapted.notice; return adapted.prompt;
+ const adapted = CART3RImageAdapter.adaptSensitiveRequest(parts.join("\n\n")); currentPromptNotice = adapted.notice; return adapted.prompt;
 }
 function saveItem(prompt,title="Prompt personalizado") {
  const items=readStore("cart3r-library");
@@ -113,7 +85,7 @@ $("drop-zone").addEventListener("drop",e=>{e.preventDefault();$("drop-zone").sty
 $("remove-image").onclick=()=>{selectedImage=null;$("image-file").value="";$("upload-preview").src="";$("upload-preview").classList.add("hidden");};
 function buildEditPrompt() {
  const instruction=$("edit-instruction").value.trim();if(instruction.length<3){toast("Descreva a alteração que deseja fazer.");$("edit-instruction").focus();return;}
- const draft = ["Edite a imagem que anexei seguindo estas instruções:",instruction,$("edit-strength").value,"SAÍDA: "+$("edit-output").value+".","PRESERVAÇÃO: não altere identidade, geometria, proporções, elementos, textos, logotipos ou detalhes que não estejam explicitamente incluídos no pedido. Não reconstrua nem substitua partes preservadas sem necessidade.","Se uma alteração solicitada entrar em conflito com a preservação do original, priorize a alteração explicitamente solicitada e mantenha o restante o mais fiel possível."].join("\n\n"); const adapted = adaptSensitiveRequest(draft); currentEditNotice = adapted.notice; return adapted.prompt;
+ const draft = ["Edite a imagem que anexei seguindo estas instruções:",instruction,$("edit-strength").value,"SAÍDA: "+$("edit-output").value+".","PRESERVAÇÃO: não altere identidade, geometria, proporções, elementos, textos, logotipos ou detalhes que não estejam explicitamente incluídos no pedido. Não reconstrua nem substitua partes preservadas sem necessidade.","Se uma alteração solicitada entrar em conflito com a preservação do original, priorize a alteração explicitamente solicitada e mantenha o restante o mais fiel possível."].join("\n\n"); const adapted = CART3RImageAdapter.adaptSensitiveRequest(draft); currentEditNotice = adapted.notice; return adapted.prompt;
 }
 $("build-edit").onclick=()=>{currentEditPrompt=buildEditPrompt();if(!currentEditPrompt)return;$("edit-output-prompt").textContent=currentEditPrompt;renderSafetyNotice("edit-safety-notice",currentEditNotice);$("edit-result").classList.remove("hidden");logItem(currentEditPrompt);if(!selectedImage)toast("Prompt pronto. Lembre-se de anexar sua imagem no ChatGPT.");};
 $("copy-edit").onclick=()=>copyText(currentEditPrompt);
