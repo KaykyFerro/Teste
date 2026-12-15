@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CART3R GPT Image Lab",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Painel de criação e edição de prompts integrado à interface do ChatGPT.",
   "permissions": [
     "storage"
