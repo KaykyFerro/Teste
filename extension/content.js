@@ -58,7 +58,7 @@
     </style>
     <button class="launcher" id="launcher" type="button">✳ CART3R IMAGE LAB</button>
     <section class="panel hidden" id="panel" aria-label="CART3R GPT Image Lab">
-      <header class="head"><div><div class="brand">CART3R<span>.GPT</span> IMAGE LAB</div><div class="sub">PROMPT CONTROL PANEL / 1.1.0</div></div><button class="close" id="close" aria-label="Fechar">×</button></header>
+      <header class="head"><div><div class="brand">CART3R<span>.GPT</span> IMAGE LAB</div><div class="sub">PROMPT CONTROL PANEL / 1.2.0</div></div><button class="close" id="close" aria-label="Fechar">×</button></header>
       <nav class="tabs"><button class="tab active" data-tab="create">Criar</button><button class="tab" data-tab="edit">Editar</button><button class="tab" data-tab="library">Biblioteca</button></nav>
       <div class="body">
         <div id="view-create">
