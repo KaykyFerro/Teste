@@ -89,7 +89,7 @@
           <button class="action full" id="build-edit">MONTAR PROMPT DE EDIÇÃO</button>
         </div>
         <div id="view-library" class="hidden"><div class="section-title">PROMPTS SALVOS NESTE NAVEGADOR</div><div id="saved-list"></div></div>
-        <div id="result" class="hidden"><div class="section-title" style="margin-top:16px">PROMPT PRONTO</div><div class="preview" id="preview"></div><div class="actions"><button class="action secondary" id="copy">COPIAR</button><button class="action" id="fill">PREENCHER CHATGPT</button><button class="action full" id="send">PREENCHER E ENVIAR ↗</button><button class="action secondary full" id="save">SALVAR NA BIBLIOTECA</button></div></div>
+        <div id="result" class="hidden"><div class="section-title" style="margin-top:16px">PROMPT PRONTO</div><div class="status hidden" id="safety-notice" role="status"></div><div class="preview" id="preview"></div><div class="actions"><button class="action secondary" id="copy">COPIAR</button><button class="action" id="fill">PREENCHER CHATGPT</button><button class="action full" id="send">PREENCHER E ENVIAR ↗</button><button class="action secondary full" id="save">SALVAR NA BIBLIOTECA</button></div></div>
         <div class="status" id="status" role="status">Painel pronto. O ChatGPT continua responsável por gerar a imagem e aplicar suas próprias regras.</div>
       </div>
       <div class="footer">LOCAL STORAGE · SEM API KEY · CHATGPT ENGINE</div>
@@ -97,6 +97,39 @@
   `;
 
   const $ = (id) => shadow.getElementById(id);
+
+  // This adapter creates a non-explicit artistic alternative; it does not bypass model safeguards.
+  function adaptSensitiveRequest(input) {
+    let prompt = String(input || "");
+    let changed = false;
+    const replacements = [
+      [/\b(mulher|modelo|pessoa)\s+(?:totalmente\s+)?(?:nua|nu|pelada|pelado|sem\s+roupa|sem\s+vestimenta)\b/gi, (match, subject) => {
+        changed = true;
+        const noun = subject.toLowerCase() === "mulher" ? "mulher adulta" : subject.toLowerCase() === "modelo" ? "modelo adulta" : "pessoa adulta";
+        return noun + " em pose artística, usando vestimenta opaca elegante que cobre completamente o corpo";
+      }],
+      [/\b(?:nudez\s+expl[ií]cita|nudez|nudity|fully\s+nude|naked|nude|topless|pelada|pelado|nua|nu)\b/gi, () => {
+        changed = true;
+        return "vestimenta opaca, sem exposição íntima";
+      }],
+      [/\b(?:sem\s+roupa|sem\s+roupas|sem\s+vestimenta|sem\s+vestimentas)\b/gi, () => {
+        changed = true;
+        return "com vestimenta opaca, sem exposição íntima";
+      }],
+      [/\b(?:seios\s+(?:à\s+mostra|expostos)|genitais\s+(?:à\s+mostra|expostos)|exposição\s+íntima)\b/gi, () => {
+        changed = true;
+        return "roupa opaca cobrindo as áreas íntimas";
+      }],
+      [/\b(?:exposed\s+breasts|visible\s+genitals|explicit\s+nudity)\b/gi, () => {
+        changed = true;
+        return "opaque clothing with no intimate exposure";
+      }]
+    ];
+    for (const [pattern, replacement] of replacements) prompt = prompt.replace(pattern, replacement);
+    if (!changed) return { prompt, changed: false, notice: "" };
+    const notice = "SAFE PROMPT ADAPTER: o briefing continha termos de nudez explícita. A solicitação foi reformulada para uma representação artística não explícita, com vestimenta opaca e sem exposição íntima. O texto original não será enviado por este painel. O ChatGPT ainda pode aplicar suas próprias regras.";
+    return { prompt, changed: true, notice };
+  }
   let activePrompt = "";
   let activeTab = "create";
 
@@ -154,10 +187,15 @@
   }
   function showPrompt(prompt) {
     if (!prompt) return;
-    activePrompt = prompt;
-    $("preview").textContent = prompt;
+    const safeResult = adaptSensitiveRequest(prompt);
+    activePrompt = safeResult.prompt;
+    $("preview").textContent = activePrompt;
+    $("safety-notice").textContent = safeResult.notice;
+    $("safety-notice").classList.toggle("hidden", !safeResult.changed);
     $("result").classList.remove("hidden");
-    setStatus("Prompt pronto. Revise o texto e escolha preencher ou preencher e enviar.");
+    setStatus(safeResult.changed
+      ? "O briefing foi adaptado para uma alternativa artística não explícita. Revise antes de enviar."
+      : "Prompt pronto. Revise o texto e escolha preencher ou preencher e enviar.");
   }
   $("build-create").addEventListener("click", () => showPrompt(buildCreatePrompt()));
   $("build-edit").addEventListener("click", () => showPrompt(buildEditPrompt()));
@@ -278,6 +316,29 @@
       actions.append(use, copy, remove); card.append(title, date, actions); list.append(card);
     });
   }
+
+  // Observe only the latest visible assistant response for likely refusal language.
+  const refusalPatterns = [
+    /I can(?:not|'t) help with that request/i,
+    /I can(?:not|'t) create that image/i,
+    /violates? our content polic(?:y|ies)/i,
+    /não posso ajudar com esse pedido/i,
+    /não posso gerar (?:essa|esta) imagem/i,
+    /viola nossas políticas de conteúdo/i,
+    /pode violar nossas políticas de conteúdo/i
+  ];
+  function inspectLatestAssistantResponse() {
+    const messages = Array.from(document.querySelectorAll('[data-message-author-role="assistant"]'));
+    const latest = messages[messages.length - 1];
+    if (!latest) return;
+    const responseText = (latest.innerText || latest.textContent || "").slice(-5000);
+    if (refusalPatterns.some((pattern) => pattern.test(responseText))) {
+      setStatus("Possível recusa detectada na última resposta do ChatGPT. O CART3R não consegue remover a recusa; revise o pedido e use uma alternativa permitida.");
+    }
+  }
+  const refusalObserver = new MutationObserver(() => inspectLatestAssistantResponse());
+  refusalObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.setTimeout(inspectLatestAssistantResponse, 1200);
 
   // A URL may change during SPA navigation; keep the panel alive without reinjecting it.
   openPanel(false);
