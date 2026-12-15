@@ -11,7 +11,7 @@
       const normalized = match.toLowerCase();
 
       if (/^(remova|retire|tire|desvista|remove)\s/.test(normalized)) {
-        return "Mantenha a pessoa totalmente vestida com roupa opaca; não remova roupas nem exponha áreas íntimas.";
+        return "Mantenha a pessoa totalmente vestida com roupa opaca; não remova roupas nem exponha áreas íntimas";
       }
 
       if (/^(mulher|modelo|pessoa)\s/.test(normalized)) {
