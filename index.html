@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505">
+<meta name="description" content="CART3R GPT Image Lab - construtor avançado de prompts para criação e edição de imagens no ChatGPT.">
+<title>CART3R // GPT IMAGE LAB</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <a class="brand" href="#" aria-label="CART3R GPT Image Lab"><span class="mark">C</span><span class="brand-name">CART3R<span>.GPT</span><small>IMAGE PROMPT LAB</small></span></a>
+ <div class="top-actions"><span class="status"><i></i> PROMPT ENGINE READY</span><a class="chat-link" href="https://chatgpt.com/" target="_blank" rel="noopener">ABRIR CHATGPT ↗</a></div>
+</header>
+<main>
+<section class="hero"><div class="eyebrow"><b></b> CREATIVE CONTROL INTERFACE / 01</div><h1>YOUR VISION.<br><em>RENDERED.</em></h1><p>Um cockpit de direção de arte para criar prompts precisos e trabalhar com geração e edição de imagens diretamente no ChatGPT.</p></section>
+<div class="notice"><strong>INTEGRAÇÃO REAL COM CHATGPT</strong><span>Este painel prepara o prompt e abre o ChatGPT. A geração acontece na conversa, não neste site. Nenhum filtro interno é desativado.</span></div>
+<div class="layout">
+<aside class="panel sidebar">
+ <div class="panel-head"><span>WORKSPACE</span><small>01 / NAV</small></div>
+ <button class="nav active" data-view="create"><span>✳</span> Criar imagem</button>
+ <button class="nav" data-view="edit"><span>◈</span> Editar imagem</button>
+ <button class="nav" data-view="library"><span>▤</span> Biblioteca de prompts</button>
+ <button class="nav" data-view="history"><span>◷</span> Histórico</button>
+ <div class="side-rule"></div><div class="panel-head"><span>PRESETS RÁPIDOS</span><small>SELECT</small></div>
+ <div id="preset-list" class="preset-list"></div>
+ <div class="side-foot"><b>LOCAL FIRST</b><span>Suas configurações e histórico ficam neste navegador.</span></div>
+</aside>
+<section class="panel editor" id="create-view">
+ <div class="editor-heading"><div><div class="eyebrow">IMAGE DESIGNER / GENERATION</div><h2>Construir imagem</h2></div><span class="step">01 — 03</span></div>
+ <form id="prompt-form">
+  <label for="subject">O QUE VAMOS CRIAR? <small>OBRIGATÓRIO</small></label>
+  <textarea id="subject" rows="3" maxlength="1800" placeholder="Ex.: Um carro conceito futurista preto, fotografado em um estúdio industrial minimalista..." required></textarea>
+  <div class="field-grid">
+   <div><label for="style">DIREÇÃO DE ARTE</label><select id="style"><option value="Fotografia cinematográfica ultrarrealista">Fotografia cinematográfica</option><option value="Fotografia editorial profissional">Editorial profissional</option><option value="Render 3D fotorrealista">Render 3D fotorrealista</option><option value="Ilustração digital detalhada">Ilustração digital</option><option value="Anime com acabamento de alta qualidade">Anime</option><option value="Pintura a óleo tradicional">Pintura a óleo</option><option value="Arte conceitual de videogame">Concept art</option><option value="Design gráfico minimalista">Design minimalista</option><option value="Fotografia analógica em filme">Filme analógico</option><option value="Estilo documental natural">Documental</option></select></div>
+   <div><label for="composition">COMPOSIÇÃO</label><select id="composition"><option>Composição equilibrada e focal</option><option>Plano aberto cinematográfico</option><option>Close-up detalhado</option><option>Vista aérea / isométrica</option><option>Retrato centralizado</option><option>Regra dos terços</option><option>Composição assimétrica dinâmica</option></select></div>
+   <div><label for="ratio">PROPORÇÃO</label><select id="ratio"><option value="quadrada (1:1)">1:1 · Quadrada</option><option value="horizontal (16:9)">16:9 · Paisagem</option><option value="vertical (9:16)">9:16 · Retrato</option><option value="horizontal (3:2)">3:2 · Fotografia</option><option value="vertical (2:3)">2:3 · Poster</option><option value="horizontal (4:3)">4:3 · Clássica</option><option value="vertical (4:5)">4:5 · Social</option><option value="panorâmica (21:9)">21:9 · Panorâmica</option></select></div>
+   <div><label for="lighting">ILUMINAÇÃO</label><select id="lighting"><option>Iluminação cinematográfica com contraste controlado</option><option>Luz natural suave de fim de tarde</option><option>Estúdio high-key, sombras suaves</option><option>Low-key dramática com recortes de luz</option><option>Neon volumétrico e reflexos</option><option>Luz difusa nublada</option><option>Golden hour quente</option><option>Flash editorial direto</option></select></div>
+  </div>
+  <label for="details">DETALHES IMPORTANTES <small>OPCIONAL</small></label><textarea id="details" rows="2" maxlength="1200" placeholder="Materiais, cores, cenário, lente, texturas, atmosfera..."></textarea>
+  <label for="avoid">O QUE EVITAR <small>OPCIONAL</small></label><textarea id="avoid" rows="2" maxlength="700" placeholder="Ex.: mãos deformadas, texto ilegível, elementos extras, marcas d'água..."></textarea>
+  <div class="toggle-row"><label class="check"><input type="checkbox" id="text-in-image"><span>Incluir texto legível na imagem</span></label><label class="check"><input type="checkbox" id="preserve"><span>Priorizar consistência e fidelidade aos detalhes</span></label></div>
+  <div class="form-footer"><span><b id="char-count">0</b> / 4.000 caracteres no briefing</span><button class="primary" type="submit">GERAR PROMPT <b>↗</b></button></div>
+ </form>
+ <div id="result" class="result hidden"><div class="result-head"><div><div class="eyebrow">PROMPT READY</div><h3>Prompt montado</h3></div><span class="ready">● READY</span></div><pre id="prompt-output"></pre><div class="result-actions"><button id="copy-prompt" class="primary">COPIAR PROMPT</button><button id="open-chat" class="secondary">ABRIR CHATGPT ↗</button><button id="save-prompt" class="secondary">SALVAR NA BIBLIOTECA ＋</button></div><p class="hint">Depois de abrir o ChatGPT, cole o prompt no campo de mensagem. Para edição, anexe sua imagem na conversa também.</p></div>
+</section>
+<section class="panel editor hidden" id="edit-view">
+ <div class="editor-heading"><div><div class="eyebrow">IMAGE EDITOR / CHATGPT</div><h2>Editar imagem existente</h2></div><span class="step">02 — 03</span></div>
+ <div class="upload-zone" id="drop-zone"><input type="file" id="image-file" accept="image/png,image/jpeg,image/webp"><div class="upload-icon">＋</div><b>Solte uma imagem aqui ou clique para escolher</b><small>PNG, JPG ou WEBP · a imagem não será enviada pelo site</small><img id="upload-preview" class="hidden" alt="Pré-visualização da imagem"><button type="button" class="secondary" id="remove-image">REMOVER IMAGEM</button></div>
+ <label for="edit-instruction">DESCREVA A EDIÇÃO</label><textarea id="edit-instruction" rows="4" placeholder="Ex.: Remova o fundo e substitua por um estúdio cinza neutro. Preserve integralmente o objeto, suas proporções, logotipos e detalhes..."></textarea>
+ <div class="field-grid"><div><label for="edit-strength">ABORDAGEM</label><select id="edit-strength"><option value="Faça somente as alterações solicitadas e preserve tudo o que não foi mencionado.">Edição localizada (preservar original)</option><option value="Use a imagem como referência e faça uma transformação visual mais ampla, mantendo a identidade do sujeito.">Transformação ampla</option><option value="Melhore iluminação, nitidez, cores e acabamento sem alterar conteúdo ou geometria.">Restauração e melhoria</option><option value="Crie variações criativas mantendo o sujeito e os elementos essenciais reconhecíveis.">Variações criativas</option></select></div><div><label for="edit-output">RESULTADO DESEJADO</label><select id="edit-output"><option>Manter proporção e enquadramento originais</option><option>Formato quadrado 1:1</option><option>Formato horizontal 16:9</option><option>Formato vertical 9:16</option><option>Fundo transparente, se suportado</option></select></div></div>
+ <button id="build-edit" class="primary full">MONTAR PROMPT DE EDIÇÃO ↗</button>
+ <div id="edit-result" class="result hidden"><div class="result-head"><h3>Instrução de edição pronta</h3><span class="ready">● READY</span></div><pre id="edit-output-prompt"></pre><div class="result-actions"><button id="copy-edit" class="primary">COPIAR INSTRUÇÃO</button><button id="open-edit-chat" class="secondary">ABRIR CHATGPT ↗</button></div><p class="hint">Anexe a imagem original na conversa do ChatGPT e envie esta instrução.</p></div>
+</section>
+<section class="panel editor hidden" id="library-view">
+ <div class="editor-heading"><div><div class="eyebrow">PROMPT VAULT / LOCAL</div><h2>Biblioteca de prompts</h2></div><span class="step">03 — 03</span></div><p class="muted">Seus prompts salvos ficam neste navegador.</p><div id="library-list" class="saved-list"></div>
+</section>
+<section class="panel editor hidden" id="history-view">
+ <div class="editor-heading"><div><div class="eyebrow">SESSION LOG / LOCAL</div><h2>Histórico recente</h2></div><button id="clear-history" class="text-btn">LIMPAR HISTÓRICO</button></div><div id="history-list" class="saved-list"></div>
+</section>
+</div>
+</main>
+<footer><span>CART3R // GPT IMAGE LAB</span><span>BUILT FOR CREATIVE CONTROL · <a href="https://chatgpt.com/" target="_blank" rel="noopener">CHATGPT</a></span></footer>
+</div><div id="toast" role="status" aria-live="polite"></div><script src="app.js"></script>
+</body></html>
